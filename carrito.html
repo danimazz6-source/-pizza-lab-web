@@ -145,6 +145,14 @@
   .field input:focus, .field textarea:focus{outline:2px solid var(--charcoal); outline-offset:1px;}
   .summary .field{margin:10px 0 4px;}
   .summary .field label{color:var(--charcoal);}
+  .coupon-row{display:flex; gap:8px; margin:10px 0 2px;}
+  .coupon-row input{flex:1; min-width:0; padding:11px 14px; border:1.5px solid var(--line); border-radius:12px; font-size:14px; background:#fff; text-transform:uppercase;}
+  .coupon-row button{padding:0 18px; border:none; border-radius:12px; background:var(--charcoal); color:var(--cream); font-weight:700; font-size:13px; cursor:pointer;}
+  .coupon-row button:disabled{opacity:.5; cursor:not-allowed;}
+  .coupon-msg{font-size:12px; line-height:1.4; padding:4px 0 6px; min-height:0;}
+  .coupon-msg.ok{color:#2F6B3A; font-weight:600;}
+  .coupon-msg.bad{color:var(--red-dark);}
+  .summary-row.disc{color:#2F6B3A; font-weight:600;}
   .ship-hint{font-size:12px; color:var(--grey-mid); line-height:1.45; padding:2px 0 6px;}
   .field-row{display:flex; gap:10px;}
   .field-row .field{flex:1;}
@@ -264,6 +272,12 @@
 
   <div class="summary">
     <div class="summary-row"><span>Pizzas</span><span id="qty-total" class="mono">0</span></div>
+    <div class="coupon-row">
+      <input type="text" id="coupon-input" placeholder="¿Tenés un cupón?" autocomplete="off" autocapitalize="characters" maxlength="20">
+      <button type="button" id="coupon-btn">Aplicar</button>
+    </div>
+    <div class="coupon-msg" id="coupon-msg"></div>
+    <div class="summary-row disc" id="coupon-row" style="display:none"><span id="coupon-label"></span><span id="coupon-amount" class="mono"></span></div>
     <div class="field" id="field-cp">
       <label for="cp">Código postal <span class="req">*</span> <span style="font-weight:400;color:var(--grey-mid)">(para calcular el envío)</span></label>
       <input type="text" id="cp" autocomplete="postal-code" placeholder="Ej: 1425" maxlength="8">
@@ -374,6 +388,8 @@
   const FLAVOR_NAME = "Muzzarella";
 
   let packs = 0;
+  let coupon = null; // {code, pct} una vez validado por el servidor
+  const COUPON_URL = BACKEND_URL.replace('/create-preference', '/coupon');
 
   const payBtn = document.getElementById('pay-btn');
   const errorBox = document.getElementById('error-box');
@@ -428,7 +444,16 @@
     const subtotal = packs * packPrice;
     const zone = zoneForCp(document.getElementById('cp').value);
     const shipping = (zone ? shippingFor(zone, subtotal) : 0);
-    const totalPrice = subtotal + shipping;
+    const couponDisc = coupon ? Math.round(subtotal * coupon.pct / 100) : 0;
+    const totalPrice = subtotal - couponDisc + shipping;
+    const cRow = document.getElementById('coupon-row');
+    if(coupon && subtotal > 0){
+      cRow.style.display = 'flex';
+      document.getElementById('coupon-label').textContent = 'Cupón ' + coupon.code + ' (-' + coupon.pct + '%)';
+      document.getElementById('coupon-amount').textContent = '-' + fmt(couponDisc);
+    } else {
+      cRow.style.display = 'none';
+    }
 
     document.getElementById('pack-count').textContent = packs;
     document.getElementById('pizza-count').textContent = totalPizzas + (totalPizzas === 1 ? ' pizza' : ' pizzas');
@@ -469,6 +494,37 @@
 
     renderLadder();
   }
+
+  const couponBtn = document.getElementById('coupon-btn');
+  const couponInput = document.getElementById('coupon-input');
+  const couponMsg = document.getElementById('coupon-msg');
+  async function applyCoupon(){
+    const code = couponInput.value.trim();
+    if(!code){ couponMsg.className = 'coupon-msg bad'; couponMsg.textContent = 'Ingresá tu cupón'; return; }
+    couponBtn.disabled = true; couponBtn.textContent = '…';
+    try{
+      const r = await fetch(COUPON_URL + '?code=' + encodeURIComponent(code));
+      const d = await r.json().catch(() => ({}));
+      if(r.ok && d.ok){
+        coupon = { code: d.code, pct: d.pct };
+        couponMsg.className = 'coupon-msg ok';
+        couponMsg.textContent = '¡Cupón aplicado! ' + d.pct + '% de descuento en tus pizzas.';
+      } else {
+        coupon = null;
+        couponMsg.className = 'coupon-msg bad';
+        couponMsg.textContent = d.error || 'Cupón inválido';
+      }
+    } catch(e){
+      coupon = null;
+      couponMsg.className = 'coupon-msg bad';
+      couponMsg.textContent = 'No pudimos validar el cupón. Intentá de nuevo.';
+    }
+    couponBtn.disabled = false; couponBtn.textContent = 'Aplicar';
+    render();
+  }
+  couponBtn.addEventListener('click', applyCoupon);
+  couponInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); applyCoupon(); } });
+  couponInput.addEventListener('input', () => { if(coupon){ coupon = null; couponMsg.textContent = ''; render(); } });
 
   document.getElementById('cp').addEventListener('input', render);
   document.getElementById('btn-plus').addEventListener('click', () => {
@@ -573,8 +629,18 @@
       const res = await fetch(BACKEND_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, customer })
+        body: JSON.stringify({ items, customer, coupon: coupon ? coupon.code : '' })
       });
+      if(res.status === 400){
+        const bad = await res.json().catch(() => ({}));
+        if(bad.error && /cup[oó]n/i.test(bad.error)){
+          coupon = null; couponMsg.className = 'coupon-msg bad'; couponMsg.textContent = bad.error; render();
+          errorBox.textContent = bad.error + '. Revisá el total y volvé a intentar.';
+          errorBox.classList.add('show');
+          payBtn.disabled = false; payBtn.textContent = "Pagar con Mercado Pago →";
+          return;
+        }
+      }
       if(!res.ok) throw new Error("Error del servidor");
       const data = await res.json();
       if(data.init_point){
