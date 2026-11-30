@@ -234,6 +234,29 @@
   .promo-bar{background:var(--red-dark);font-weight:400}
   .pb-chip{background:var(--cream);color:var(--red-dark);font-family:'Lora',serif;font-weight:500}
   .pb-chip span{color:var(--red-dark);opacity:.7}
+
+  /* --- Formulario rediseñado --- */
+  .minbadge{display:inline-block;margin:-6px auto 20px;background:var(--red-dark);color:var(--cream);font-family:'Poppins',sans-serif;font-weight:500;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:10px 22px;border-radius:100px}
+  .qty-box{text-align:center}
+  .coupon-toggle{background:none;border:none;padding:6px 0 10px;font:inherit;font-size:13px;color:var(--red-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .delivery-form{position:relative;overflow:hidden;background:linear-gradient(180deg,#EFE7D8 0%,#E8E0D0 100%);border:1px solid #DDD3C0;box-shadow:0 18px 40px -24px rgba(90,40,30,.35)}
+  .delivery-form::after{content:'';position:absolute;right:-30px;top:-26px;width:150px;height:150px;background:url(mascot.png) center/contain no-repeat;opacity:.1;transform:rotate(12deg);pointer-events:none}
+  .step-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--red-dark);margin-bottom:10px}
+  .step-tag span{width:24px;height:24px;border-radius:50%;background:var(--red-dark);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:13px;letter-spacing:0}
+  .delivery-form .sub2{margin-bottom:6px}
+  .sec-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--red-dark);margin:22px 0 14px;display:flex;align-items:center;gap:12px}
+  .sec-label::after{content:'';flex:1;height:1px;background:#D3C8B4}
+  .field-row{flex-wrap:wrap}.field-row .field{flex:1 1 190px}
+  .delivery-form .field input,.delivery-form .field textarea{background-color:#FBF8F1;border:1px solid #DDD3C0;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 14px -10px rgba(60,30,20,.3);transition:border-color .2s,box-shadow .2s}
+  .delivery-form .field input[id]:not(#notas){background-repeat:no-repeat;background-position:18px center;padding-left:50px}
+  .delivery-form .field input:focus,.delivery-form .field textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(130,45,44,.12)}
+  #nombre{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23822D2C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 4-6 8-6s8 2 8 6'/></svg>")}
+  #dni{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23822D2C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M14 10h4M14 14h4M6 16c.5-1.5 1.5-2 3-2s2.5.5 3 2'/></svg>")}
+  #telefono{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23822D2C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z'/></svg>")}
+  #direccion{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23822D2C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg>")}
+  #barrio{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23822D2C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21V9l9-6 9 6v12'/><path d='M9 21v-7h6v7'/></svg>")}
+  .pay-btn{border-radius:100px;box-shadow:0 18px 30px -14px rgba(130,45,44,.7);transition:transform .15s}.pay-btn:not(:disabled):hover{transform:translateY(-2px)}
+  .note{text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
@@ -252,13 +275,15 @@
       <div class="product-macros">
         <div class="mchip"><b>62g</b> proteína</div>
         <div class="mchip"><b>3g</b> carbs</div>
+        <div class="mchip"><b>453</b> calorías por pizza</div>
       </div>
     </div>
   </div>
 
   <div class="qty-box">
     <div class="qty-label">¿Cuántos packs querés?</div>
-    <div class="qty-sub">Cada pack trae 2 pizzas · <b>Compra mínima: 2 packs</b></div>
+    <div class="qty-sub">Cada pack trae 2 pizzas</div>
+    <div class="minbadge">Compra mínima: 2 packs</div>
     <div class="stepper-big">
       <button id="btn-minus" aria-label="Restar pack">–</button>
       <div class="count">
@@ -285,9 +310,10 @@
   </div>
 
   <div class="summary">
-    <div class="summary-row"><span>Pizzas</span><span id="qty-total" class="mono">0</span></div>
-    <div class="coupon-row">
-      <input type="text" id="coupon-input" placeholder="¿Tenés un cupón?" autocomplete="off" autocapitalize="characters" maxlength="20">
+    <div class="summary-row"><span>Subtotal</span><span id="qty-total" class="mono">$0</span></div>
+    <button type="button" class="coupon-toggle" id="coupon-toggle">¿Tenés un cupón?</button>
+    <div class="coupon-row" id="coupon-wrap" style="display:none">
+      <input type="text" id="coupon-input" placeholder="Código de cupón" autocomplete="off" autocapitalize="characters" maxlength="20">
       <button type="button" id="coupon-btn">Aplicar</button>
     </div>
     <div class="coupon-msg" id="coupon-msg"></div>
@@ -302,12 +328,12 @@
     <div class="dopts" id="delivery-opts" role="radiogroup" aria-label="Cómo lo recibís">
       <label class="dopt on" id="dopt-envio">
         <input type="radio" name="dmode" value="envio" checked>
-        <span class="dt"><b>Envío a domicilio</b><small>Lo recibís el miércoles, de 10 a 19 hs</small></span>
-        <span class="dp" id="dopt-ship-price">Ingresá tu CP</span>
+        <span class="dt"><b>Envío a domicilio</b><small>Miércoles, de 10 a 19 hs</small></span>
+        <span class="dp" id="dopt-ship-price">Según tu CP</span>
       </label>
       <label class="dopt" id="dopt-retiro">
         <input type="radio" name="dmode" value="retiro">
-        <span class="dt"><b>Retiro por Belgrano</b><small>Lunes a viernes de 9 a 14 hs. Coordinás el día por WhatsApp después de pagar</small></span>
+        <span class="dt"><b>Retiro por Belgrano</b><small>Lun a vie, 9 a 14 hs · coordinamos por WhatsApp</small></span>
         <span class="dp">Gratis</span>
       </label>
     </div>
@@ -316,15 +342,18 @@
   </div>
 
   <div class="delivery-form">
-    <h2>Datos de entrega</h2>
-    <div class="sub2" id="sub2">Los necesitamos para coordinar tu pedido del miércoles. Repartimos en CABA y GBA.<br><span class="req">*</span> Campos obligatorios</div>
+    <div class="step-tag"><span>2</span> Último paso</div>
+    <h2>Tus datos</h2>
+    <div class="sub2" id="sub2">Para coordinar tu pedido del miércoles.</div>
 
+    <div class="sec-label">Contacto</div>
     <div class="field" id="field-nombre">
       <label for="nombre">Nombre y apellido <span class="req">*</span></label>
       <input type="text" id="nombre" autocomplete="name">
       <div class="field-error">Completá tu nombre</div>
     </div>
 
+    <div class="field-row">
     <div class="field" id="field-dni">
       <label for="dni">DNI <span class="req">*</span></label>
       <input type="text" id="dni" inputmode="numeric" autocomplete="off" placeholder="Sin puntos" maxlength="10">
@@ -337,6 +366,9 @@
       <div class="field-error">Completá un teléfono de contacto</div>
     </div>
 
+    </div>
+
+    <div class="sec-label" id="sec-entrega">Entrega</div>
     <div class="field" id="field-direccion">
       <label for="direccion">Dirección (calle, altura, piso/depto) <span class="req">*</span></label>
       <input type="text" id="direccion" autocomplete="street-address">
@@ -357,7 +389,7 @@
 
   <button class="pay-btn" id="pay-btn" disabled>Pagar con Mercado Pago →</button>
   <div class="error" id="error-box"></div>
-  <p class="note">Pago 100% seguro procesado por Mercado Pago. El envío corre por cuenta del cliente.</p>
+  <p class="note">🔒 Pago 100% seguro con Mercado Pago</p>
 
 </div>
 
@@ -451,7 +483,7 @@
     }).join('');
 
     if(packs === 0){
-      nextEl.innerHTML = 'Compra mínima: <b>2 packs</b>';
+      nextEl.innerHTML = 'Cuantos más packs, menos pagás por pizza';
     } else if(packs < 5){
       const nextUnit = unitPriceForPacks(packs + 1);
       const subtotalNow = packs * unitPriceForPacks(packs) * PACK_SIZE;
@@ -492,38 +524,37 @@
     document.getElementById('btn-minus').disabled = packs === 0;
     const underMin = packs > 0 && packs < MIN_PACKS;
 
-    document.getElementById('qty-total').textContent = totalPizzas;
+    document.getElementById('qty-total').textContent = fmt(subtotal);
     const shipEl = document.getElementById('shipping-total');
     const hintEl = document.getElementById('ship-hint');
     const labelEl = document.getElementById('ship-label');
-    labelEl.textContent = zone ? 'Envío · ' + ZONES[zone].label : 'Envío';
+    labelEl.textContent = 'Envío';
     if(subtotal === 0){
       shipEl.textContent = '$0'; hintEl.textContent = '';
     } else if(retiro){
-      labelEl.textContent = 'Retiro · Belgrano';
+      labelEl.textContent = 'Retiro por Belgrano';
       shipEl.textContent = 'Gratis';
-      hintEl.textContent = 'Retirás de lunes a viernes de 9 a 14 hs. Coordinamos el día y la hora por WhatsApp después de pagar.';
+      hintEl.textContent = '';
     } else if(zone === null){
-      shipEl.textContent = 'Ingresá tu CP'; hintEl.textContent = promoOn() ? 'Hoy, envío gratis a CABA sin mínimo. En GBA varía según la zona.' : 'Envío a CABA desde $7.300 (gratis desde $120.000). En GBA varía según la zona.';
+      shipEl.textContent = 'A calcular'; hintEl.textContent = '';
     } else if(zone === 0){
-      shipEl.textContent = '—'; hintEl.textContent = 'Por ahora no llegamos a tu zona. Repartimos en CABA y GBA cercano.';
+      shipEl.textContent = '—'; hintEl.textContent = 'Por ahora no llegamos a tu zona (repartimos en CABA y GBA cercano).';
     } else {
       shipEl.textContent = shipping === 0 ? 'Gratis' : fmt(shipping);
-      hintEl.textContent = (zone === 1 && shipping === 0 && promoOn()) ? 'Promo de hoy: envío gratis a CABA, sin mínimo.' : (zone === 1 && shipping > 0)
-        ? 'Envío gratis en CABA desde ' + fmt(ZONES[1].freeFrom) + '.'
-        : (zone > 1 ? 'En GBA el envío se cobra siempre, según la zona.' : '');
+      hintEl.textContent = (zone === 1 && shipping > 0 && !retiro) ? 'Envío gratis en CABA desde ' + fmt(ZONES[1].freeFrom) + '.' : '';
     }
     document.getElementById('price-total').textContent = fmt(totalPrice);
     const cuotasEl = document.getElementById('cuotas-hint');
-    cuotasEl.textContent = subtotal >= 100000 ? 'Pagás en 3 cuotas sin interés con tarjeta de crédito.' : (subtotal > 0 ? 'En pedidos desde $100.000 pagás en 3 cuotas sin interés.' : '');
+    cuotasEl.textContent = subtotal >= 100000 ? 'Pagás en 3 cuotas sin interés con tarjeta.' : '';
     payBtn.disabled = packs < MIN_PACKS;
     // Selector envío / retiro
-    document.getElementById('dopt-ship-price').textContent = subtotal === 0 ? '' : (zone === null ? 'Ingresá tu CP' : (zone === 0 ? 'Sin cobertura' : (shipEnvio === 0 ? 'Gratis' : fmt(shipEnvio))));
+    document.getElementById('dopt-ship-price').textContent = subtotal === 0 ? '' : (zone === null ? 'Según tu CP' : (zone === 0 ? 'Sin cobertura' : (shipEnvio === 0 ? 'Gratis' : fmt(shipEnvio))));
     document.getElementById('dopt-envio').classList.toggle('on', !retiro);
     document.getElementById('dopt-retiro').classList.toggle('on', retiro);
     document.getElementById('field-direccion').style.display = retiro ? 'none' : '';
     document.getElementById('field-barrio').style.display = retiro ? 'none' : '';
-    document.getElementById('sub2').innerHTML = retiro ? 'Para el retiro solo necesitamos tus datos de contacto. Después de pagar coordinamos el día y la hora por WhatsApp.<br><span class="req">*</span> Campos obligatorios' : SUB2_ENVIO;
+    document.getElementById('sec-entrega').textContent = retiro ? 'Retiro' : 'Entrega';
+    document.getElementById('sub2').innerHTML = retiro ? 'Para el retiro solo necesitamos tus datos de contacto.' : SUB2_ENVIO;
     // (el botón de WhatsApp se reemplazó por el selector)
 
     // Ahorro respecto de pagar todo al precio base (1 pack), sin contar el envío
@@ -540,6 +571,9 @@
     renderLadder();
   }
 
+  const couponToggle = document.getElementById('coupon-toggle');
+  const couponWrap = document.getElementById('coupon-wrap');
+  couponToggle.addEventListener('click', () => { couponToggle.style.display = 'none'; couponWrap.style.display = 'flex'; document.getElementById('coupon-input').focus(); });
   const couponBtn = document.getElementById('coupon-btn');
   const couponInput = document.getElementById('coupon-input');
   const couponMsg = document.getElementById('coupon-msg');
@@ -567,8 +601,8 @@
     couponBtn.disabled = false; couponBtn.textContent = 'Aplicar';
     render();
   }
-  window.finaApplyCoupon = (c) => { couponInput.value = c; applyCoupon(); };
-  try{ const qc = new URLSearchParams(location.search).get('cupon'); if(qc){ couponInput.value = qc; applyCoupon(); } }catch(e){}
+  window.finaApplyCoupon = (c) => { couponToggle.style.display = 'none'; couponWrap.style.display = 'flex'; couponInput.value = c; applyCoupon(); };
+  try{ const qc = new URLSearchParams(location.search).get('cupon'); if(qc){ couponToggle.style.display = 'none'; couponWrap.style.display = 'flex'; couponInput.value = qc; applyCoupon(); } }catch(e){}
   couponBtn.addEventListener('click', applyCoupon);
   couponInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); applyCoupon(); } });
   couponInput.addEventListener('input', () => { if(coupon){ coupon = null; couponMsg.textContent = ''; render(); } });
