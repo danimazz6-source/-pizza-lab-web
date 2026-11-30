@@ -145,6 +145,12 @@
   .field input:focus, .field textarea:focus{outline:2px solid var(--charcoal); outline-offset:1px;}
   .summary .field{margin:10px 0 4px;}
   .summary .field label{color:var(--charcoal);}
+  .pickup{margin-top:18px; text-align:center;}
+  .pk-or{display:flex; align-items:center; gap:12px; color:#7a6862; font-size:12px; text-transform:uppercase; letter-spacing:.18em; margin-bottom:14px;}
+  .pk-or:before,.pk-or:after{content:''; flex:1; height:1px; background:var(--line);}
+  .pickup-btn{display:block; width:100%; box-sizing:border-box; padding:16px 18px; border:2px solid var(--red); color:var(--red); border-radius:100px; font-weight:600; font-size:14px; line-height:1.3; text-decoration:none; background:transparent;}
+  .pickup-btn:hover{background:var(--red); color:var(--cream);}
+  .pk-note{font-size:12px; color:#7a6862; margin:8px 0 0; line-height:1.4;}
   .coupon-row{display:flex; gap:8px; margin:10px 0 2px;}
   .coupon-row input{flex:1; min-width:0; padding:11px 14px; border:1.5px solid var(--line); border-radius:12px; font-size:14px; background:#fff; text-transform:uppercase;}
   .coupon-row button{padding:0 18px; border:none; border-radius:12px; background:var(--charcoal); color:var(--cream); font-weight:700; font-size:13px; cursor:pointer;}
@@ -245,7 +251,7 @@
 
   <div class="qty-box">
     <div class="qty-label">¿Cuántos packs querés?</div>
-    <div class="qty-sub">Cada pack trae 2 pizzas</div>
+    <div class="qty-sub">Cada pack trae 2 pizzas · <b>Compra mínima: 2 packs</b></div>
     <div class="stepper-big">
       <button id="btn-minus" aria-label="Restar pack">–</button>
       <div class="count">
@@ -333,6 +339,12 @@
   <button class="pay-btn" id="pay-btn" disabled>Pagar con Mercado Pago →</button>
   <div class="error" id="error-box"></div>
   <p class="note">Pago 100% seguro procesado por Mercado Pago. El envío corre por cuenta del cliente.</p>
+
+  <div class="pickup">
+    <div class="pk-or"><span>o</span></div>
+    <a class="pickup-btn" id="pickup-btn" href="https://wa.me/5491173609839" target="_blank" rel="noopener">Retiro por Belgrano de lunes a viernes de 9 a 14&nbsp;hs</a>
+    <p class="pk-note">Se abre WhatsApp para coordinar cuándo y dónde. Compra mínima: 2 packs.</p>
+  </div>
 </div>
 
 <script>
@@ -423,7 +435,7 @@
     }).join('');
 
     if(packs === 0){
-      nextEl.innerHTML = 'Pedido mínimo: <b>2 packs</b>';
+      nextEl.innerHTML = 'Compra mínima: <b>2 packs</b>';
     } else if(packs < 5){
       const nextUnit = unitPriceForPacks(packs + 1);
       const subtotalNow = packs * unitPriceForPacks(packs) * PACK_SIZE;
@@ -483,6 +495,11 @@
     const cuotasEl = document.getElementById('cuotas-hint');
     cuotasEl.textContent = subtotal >= 100000 ? 'Pagás en 3 cuotas sin interés con tarjeta de crédito.' : (subtotal > 0 ? 'En pedidos desde $100.000 pagás en 3 cuotas sin interés.' : '');
     payBtn.disabled = packs < MIN_PACKS;
+    // Retiro por Belgrano: abre WhatsApp con el pedido ya escrito
+    const pkMsg = packs >= MIN_PACKS
+      ? 'Hola Daniel! Quiero retirar por Belgrano mi pedido de Fina: ' + packs + ' packs (' + fmt(subtotal - couponDisc) + (coupon ? ', con cupón ' + coupon.code : '') + '). ¿Cuándo y dónde puedo pasar?'
+      : 'Hola Daniel! Quiero hacer un pedido de Fina con retiro por Belgrano (compra mínima 2 packs). ¿Cuándo y dónde puedo pasar?';
+    document.getElementById('pickup-btn').href = 'https://wa.me/5491173609839?text=' + encodeURIComponent(pkMsg);
 
     // Ahorro respecto de pagar todo al precio base (1 pack), sin contar el envío
     const baselineTotal = totalPizzas * PACK_BASE_UNIT;
