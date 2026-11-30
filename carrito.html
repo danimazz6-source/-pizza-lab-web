@@ -338,9 +338,10 @@
 <script>
   // ---- CONFIGURACIÓN (misma lógica de precios que la versión 1) ----
   const PACK_SIZE = 2;
-  const PACK_BASE_UNIT = 20000;
+  const PACK_BASE_UNIT = 19750;
+  const MIN_PACKS = 2; // pedido mínimo: 2 packs (envío o retiro)
   // Precio por pizza según packs: 3 y 4 packs al mismo precio, 5+ al más bajo
-  const PACK_PRICES = {1: 20000, 2: 19250, 3: 18500, 4: 18500};
+  const PACK_PRICES = {1: 19750, 2: 19750, 3: 19000, 4: 18500};
   const PACK_FLOOR = 17500;
 
   // Envío por zona según código postal (mantener igual que en el backend)
@@ -422,7 +423,7 @@
     }).join('');
 
     if(packs === 0){
-      nextEl.textContent = 'Elegí tus packs para empezar';
+      nextEl.innerHTML = 'Pedido mínimo: <b>2 packs</b>';
     } else if(packs < 5){
       const nextUnit = unitPriceForPacks(packs + 1);
       const subtotalNow = packs * unitPriceForPacks(packs) * PACK_SIZE;
@@ -459,6 +460,7 @@
     document.getElementById('pack-count').textContent = packs;
     document.getElementById('pizza-count').textContent = totalPizzas + (totalPizzas === 1 ? ' pizza' : ' pizzas');
     document.getElementById('btn-minus').disabled = packs === 0;
+    const underMin = packs > 0 && packs < MIN_PACKS;
 
     document.getElementById('qty-total').textContent = totalPizzas;
     const shipEl = document.getElementById('shipping-total');
@@ -480,7 +482,7 @@
     document.getElementById('price-total').textContent = fmt(totalPrice);
     const cuotasEl = document.getElementById('cuotas-hint');
     cuotasEl.textContent = subtotal >= 100000 ? 'Pagás en 3 cuotas sin interés con tarjeta de crédito.' : (subtotal > 0 ? 'En pedidos desde $100.000 pagás en 3 cuotas sin interés.' : '');
-    payBtn.disabled = packs === 0;
+    payBtn.disabled = packs < MIN_PACKS;
 
     // Ahorro respecto de pagar todo al precio base (1 pack), sin contar el envío
     const baselineTotal = totalPizzas * PACK_BASE_UNIT;
@@ -531,11 +533,11 @@
 
   document.getElementById('cp').addEventListener('input', render);
   document.getElementById('btn-plus').addEventListener('click', () => {
-    packs += 1;
+    packs = packs === 0 ? MIN_PACKS : packs + 1; // el primer toque ya suma el mínimo
     render();
   });
   document.getElementById('btn-minus').addEventListener('click', () => {
-    packs = Math.max(0, packs - 1);
+    packs = packs <= MIN_PACKS ? 0 : packs - 1;
     render();
   });
 
@@ -636,8 +638,8 @@
       });
       if(res.status === 400){
         const bad = await res.json().catch(() => ({}));
-        if(bad.error && /cup[oó]n/i.test(bad.error)){
-          coupon = null; couponMsg.className = 'coupon-msg bad'; couponMsg.textContent = bad.error; render();
+        if(bad.error){
+          if(/cup[oó]n/i.test(bad.error)){ coupon = null; couponMsg.className = 'coupon-msg bad'; couponMsg.textContent = bad.error; render(); }
           errorBox.textContent = bad.error + '. Revisá el total y volvé a intentar.';
           errorBox.classList.add('show');
           payBtn.disabled = false; payBtn.textContent = "Pagar con Mercado Pago →";
