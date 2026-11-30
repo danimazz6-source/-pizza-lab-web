@@ -145,6 +145,13 @@
   .field input:focus, .field textarea:focus{outline:2px solid var(--charcoal); outline-offset:1px;}
   .summary .field{margin:10px 0 4px;}
   .summary .field label{color:var(--charcoal);}
+  .dopts{display:flex; flex-direction:column; gap:8px; margin:8px 0 14px;}
+  .dopt{display:flex; align-items:center; gap:12px; padding:13px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer;}
+  .dopt input{accent-color:var(--red); width:18px; height:18px; flex:none; margin:0;}
+  .dopt.on{border-color:var(--red); background:#fbf3f1;}
+  .dopt .dt{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14px;}
+  .dopt .dt small{font-size:12px; color:#7a6862; line-height:1.35; font-weight:400;}
+  .dopt .dp{font-weight:700; font-size:14px; white-space:nowrap; text-align:right;}
   .pickup{margin-top:18px; text-align:center;}
   .pk-or{display:flex; align-items:center; gap:12px; color:#7a6862; font-size:12px; text-transform:uppercase; letter-spacing:.18em; margin-bottom:14px;}
   .pk-or:before,.pk-or:after{content:''; flex:1; height:1px; background:var(--line);}
@@ -292,9 +299,17 @@
     </div>
     <div class="summary-row"><span id="ship-label">Envío</span><span id="shipping-total" class="mono">$0</span></div>
     <div class="ship-hint" id="ship-hint"></div>
-    <div class="pickup" style="margin:6px 0 14px">
-      <a class="pickup-btn" id="pickup-btn" href="https://wa.me/5491173609839" target="_blank" rel="noopener">Retiro por Belgrano de lunes a viernes de 9 a 14&nbsp;hs</a>
-      <p class="pk-note">Sin costo de envío. Se abre WhatsApp para coordinar cuándo y dónde. Compra mínima: 2 packs.</p>
+    <div class="dopts" id="delivery-opts" role="radiogroup" aria-label="Cómo lo recibís">
+      <label class="dopt on" id="dopt-envio">
+        <input type="radio" name="dmode" value="envio" checked>
+        <span class="dt"><b>Envío a domicilio</b><small>Lo recibís el miércoles, de 10 a 19 hs</small></span>
+        <span class="dp" id="dopt-ship-price">Ingresá tu CP</span>
+      </label>
+      <label class="dopt" id="dopt-retiro">
+        <input type="radio" name="dmode" value="retiro">
+        <span class="dt"><b>Retiro por Belgrano</b><small>Lunes a viernes de 9 a 14 hs. Coordinás el día por WhatsApp después de pagar</small></span>
+        <span class="dp">Gratis</span>
+      </label>
     </div>
     <div class="ship-hint" id="cuotas-hint" style="color:var(--red,#822D2C);font-weight:600"></div>
     <div class="summary-row total"><span>Total</span><span id="price-total" class="mono">$0</span></div>
@@ -302,7 +317,7 @@
 
   <div class="delivery-form">
     <h2>Datos de entrega</h2>
-    <div class="sub2">Los necesitamos para coordinar tu pedido del miércoles. Repartimos en CABA y GBA.<br><span class="req">*</span> Campos obligatorios</div>
+    <div class="sub2" id="sub2">Los necesitamos para coordinar tu pedido del miércoles. Repartimos en CABA y GBA.<br><span class="req">*</span> Campos obligatorios</div>
 
     <div class="field" id="field-nombre">
       <label for="nombre">Nombre y apellido <span class="req">*</span></label>
@@ -402,6 +417,8 @@
 
   let packs = 0;
   let coupon = null; // {code, pct} una vez validado por el servidor
+  let mode = 'envio'; // 'envio' | 'retiro' (retiro por Belgrano, sin costo de envío)
+  const SUB2_ENVIO = document.getElementById('sub2').innerHTML;
   const COUPON_URL = BACKEND_URL.replace('/create-preference', '/coupon');
 
   const payBtn = document.getElementById('pay-btn');
@@ -456,7 +473,9 @@
     const totalPizzas = packs * PACK_SIZE;
     const subtotal = packs * packPrice;
     const zone = zoneForCp(document.getElementById('cp').value);
-    const shipping = (zone ? shippingFor(zone, subtotal) : 0);
+    const shipEnvio = (zone ? shippingFor(zone, subtotal) : 0);
+    const retiro = mode === 'retiro';
+    const shipping = retiro ? 0 : shipEnvio;
     const couponDisc = coupon ? Math.round(subtotal * coupon.pct / 100) : 0;
     const totalPrice = subtotal - couponDisc + shipping;
     const cRow = document.getElementById('coupon-row');
@@ -480,6 +499,10 @@
     labelEl.textContent = zone ? 'Envío · ' + ZONES[zone].label : 'Envío';
     if(subtotal === 0){
       shipEl.textContent = '$0'; hintEl.textContent = '';
+    } else if(retiro){
+      labelEl.textContent = 'Retiro · Belgrano';
+      shipEl.textContent = 'Gratis';
+      hintEl.textContent = 'Retirás de lunes a viernes de 9 a 14 hs. Coordinamos el día y la hora por WhatsApp después de pagar.';
     } else if(zone === null){
       shipEl.textContent = 'Ingresá tu CP'; hintEl.textContent = promoOn() ? 'Hoy, envío gratis a CABA sin mínimo. En GBA varía según la zona.' : 'Envío a CABA desde $7.300 (gratis desde $120.000). En GBA varía según la zona.';
     } else if(zone === 0){
@@ -494,11 +517,14 @@
     const cuotasEl = document.getElementById('cuotas-hint');
     cuotasEl.textContent = subtotal >= 100000 ? 'Pagás en 3 cuotas sin interés con tarjeta de crédito.' : (subtotal > 0 ? 'En pedidos desde $100.000 pagás en 3 cuotas sin interés.' : '');
     payBtn.disabled = packs < MIN_PACKS;
-    // Retiro por Belgrano: abre WhatsApp con el pedido ya escrito
-    const pkMsg = packs >= MIN_PACKS
-      ? 'Hola Daniel! Quiero retirar por Belgrano mi pedido de Fina: ' + packs + ' packs (' + fmt(subtotal - couponDisc) + (coupon ? ', con cupón ' + coupon.code : '') + '). ¿Cuándo y dónde puedo pasar?'
-      : 'Hola Daniel! Quiero hacer un pedido de Fina con retiro por Belgrano (compra mínima 2 packs). ¿Cuándo y dónde puedo pasar?';
-    document.getElementById('pickup-btn').href = 'https://wa.me/5491173609839?text=' + encodeURIComponent(pkMsg);
+    // Selector envío / retiro
+    document.getElementById('dopt-ship-price').textContent = subtotal === 0 ? '' : (zone === null ? 'Ingresá tu CP' : (zone === 0 ? 'Sin cobertura' : (shipEnvio === 0 ? 'Gratis' : fmt(shipEnvio))));
+    document.getElementById('dopt-envio').classList.toggle('on', !retiro);
+    document.getElementById('dopt-retiro').classList.toggle('on', retiro);
+    document.getElementById('field-direccion').style.display = retiro ? 'none' : '';
+    document.getElementById('field-barrio').style.display = retiro ? 'none' : '';
+    document.getElementById('sub2').innerHTML = retiro ? 'Para el retiro solo necesitamos tus datos de contacto. Después de pagar coordinamos el día y la hora por WhatsApp.<br><span class="req">*</span> Campos obligatorios' : SUB2_ENVIO;
+    // (el botón de WhatsApp se reemplazó por el selector)
 
     // Ahorro respecto de pagar todo al precio base (1 pack), sin contar el envío
     const baselineTotal = totalPizzas * PACK_BASE_UNIT;
@@ -547,6 +573,7 @@
   couponInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); applyCoupon(); } });
   couponInput.addEventListener('input', () => { if(coupon){ coupon = null; couponMsg.textContent = ''; render(); } });
 
+  document.querySelectorAll('input[name="dmode"]').forEach((r) => r.addEventListener('change', () => { mode = r.value; render(); }));
   document.getElementById('cp').addEventListener('input', render);
   document.getElementById('btn-plus').addEventListener('click', () => {
     packs = packs === 0 ? MIN_PACKS : packs + 1; // el primer toque ya suma el mínimo
@@ -572,6 +599,7 @@
     required.forEach(([id, fieldId]) => {
       const input = document.getElementById(id);
       const field = document.getElementById(fieldId);
+      if(mode === 'retiro' && ['direccion', 'barrio', 'cp'].includes(id)){ field.classList.remove('invalid'); return; }
       const errEl = field.querySelector('.field-error');
       if(errEl && !errEl.dataset.default) errEl.dataset.default = errEl.textContent;
       const value = input.value.trim();
@@ -610,6 +638,7 @@
       barrio: document.getElementById('barrio').value.trim(),
       cp: document.getElementById('cp').value.trim(),
       notas: document.getElementById('notas').value.trim(),
+      retiro: mode === 'retiro',
     };
   }
 
@@ -633,7 +662,7 @@
     const subtotal = packs * unit * PACK_SIZE;
     const zone = zoneForCp(document.getElementById('cp').value);
     const shippingFee = shippingFor(zone, subtotal);
-    if(shippingFee > 0){
+    if(shippingFee > 0 && mode !== 'retiro'){
       items.push({
         title: "Envío " + ZONES[zone].label,
         quantity: 1,

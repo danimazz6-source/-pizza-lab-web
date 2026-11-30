@@ -134,6 +134,15 @@
     <div class="card">${s.card}</div>
   `;
 
+  // Retiro por Belgrano: ofrecemos coordinar por WhatsApp apenas se aprueba el pago
+  if((status === 'approved' || status === 'aprobado') && params.get('external_reference') === 'pickup'){
+    const pid = params.get('payment_id') || params.get('collection_id') || '';
+    const msg = 'Hola! Pagué mi pedido' + (pid ? ' (pago ' + pid + ')' : '') + ' y quiero coordinar el retiro por Belgrano. ¿Cuándo y dónde puedo pasar?';
+    document.getElementById('content').insertAdjacentHTML('beforeend',
+      '<div class="card" style="margin-top:14px"><b>Retiro por Belgrano</b><br>De lunes a viernes de 9 a 14 hs. Escribinos para acordar el día y la hora.<br><br>' +
+      '<a class="btn" href="https://wa.me/5491173609839?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" style="display:inline-block">Coordinar mi retiro por WhatsApp</a></div>');
+  }
+
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8510c6c34f194785829608cb945e2cbd"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
